@@ -1,21 +1,16 @@
-// orchestrator/controllers/orchestratorController.js
-// (No hace falta importar express aquí, solo la lógica pura)
-
-// 1. Las variables se mueven aquí porque es quien las usa
 const ACQUIRE_URL = process.env.ACQUIRE_URL || "http://acquire:3001";
 const PREDICT_URL = process.env.PREDICT_URL || "http://predict:3002";
 
-// 2. La función Health (muy simple)
+
 function health(req, res) {
   res.json({ status: "ok", service: "orchestrator" });
 }
 
-// 3. La función Run (La lógica potente que tenías en el router)
 async function run(req, res) {
   try {
     console.log("[ORCHESTRATOR] Iniciando flujo de ejecución...");
 
-    // --- PASO 1: ACQUIRE ---
+    // ACQUIRE
     console.log(`-> Llamando a Acquire (${ACQUIRE_URL}/data)...`);
     const acquireRes = await fetch(`${ACQUIRE_URL}/data`, { method: "POST" });
 
@@ -30,7 +25,7 @@ async function run(req, res) {
     console.log("<- Datos recibidos de Acquire:", acquireData.dataId);
 
 
-    // --- PASO 2: PREDICT ---
+    // PREDICT
     console.log(`-> Llamando a Predict (${PREDICT_URL}/predict)...`);
     
     const predictBody = {
@@ -39,7 +34,7 @@ async function run(req, res) {
         featureCount: 7,
         dataId: acquireData.dataId,
         source: "orchestrator",
-        correlationId: crypto.randomUUID() // Borra esto si te da error en Node < 19
+        correlationId: crypto.randomUUID()
       }
     };
 
@@ -57,7 +52,7 @@ async function run(req, res) {
     console.log("<- Predicción recibida:", predictData.prediction);
 
 
-    // --- PASO 3: RESPUESTA ---
+    // RESPUESTA
     const responsePayload = {
       dataId: acquireData.dataId,
       predictionId: predictData.predictionId,
@@ -73,5 +68,4 @@ async function run(req, res) {
   }
 }
 
-// Exportamos las funciones para que el router las pueda usar
 module.exports = { health, run };
